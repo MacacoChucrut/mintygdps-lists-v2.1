@@ -220,13 +220,9 @@
     padding: 1rem 0;
 }
 
-.page-list .record:hover {
+.page-list .record:has(.has-video):hover {
     transition: .2s;
     background: #003108;
-}
-
-.page-list .record:not(:hover) {
-    transition: .2s;
 }
 
 /* =========================================
