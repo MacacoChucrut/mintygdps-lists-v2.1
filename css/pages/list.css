@@ -215,6 +215,20 @@
     margin: 0 1rem;
 }
 
+.page-list .record {
+    display: flex;
+    margin: 1rem 0;
+}
+
+.page-list .record:hover {
+    transition: .2s;
+    background: ##003108;
+}
+
+.page-list .record:not(:hover) {
+    transition: .2s;
+}
+
 /* =========================================
    PHONE DEMONLIST LAYOUT
 ========================================= */
