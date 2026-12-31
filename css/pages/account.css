@@ -1,0 +1,248 @@
+.page-account {
+    grid-template-columns: minmax(320px, 1fr) 2fr;
+}
+
+.account-side,
+.account-main {
+    overflow-y: auto;
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.account-side > *,
+.account-main > * {
+    flex-shrink: 0;
+}
+
+.account-login {
+    grid-column: 1 / -1;
+    justify-self: center;
+    align-self: start;
+    width: min(26rem, 90%);
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.page-account label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.page-account input,
+.page-account select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.8rem;
+    font: inherit;
+    color: var(--color-on-background);
+    background: var(--color-background);
+    border: none;
+    border-radius: 8px;
+    outline: 1px solid rgba(255, 255, 255, .3);
+}
+
+.page-account input:focus,
+.page-account select:focus {
+    outline: 2px solid var(--color-primary);
+}
+
+.page-account button {
+    padding: 0.8rem 1rem;
+    font: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 6px;
+}
+
+.page-account button:hover {
+    transition: .2s;
+    background: rgba(255, 255, 255, .1);
+}
+
+.page-account button.account-primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.page-account button.account-primary:hover {
+    filter: brightness(1.2);
+}
+
+.account-msg {
+    padding: 1rem;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+}
+
+.account-card,
+.account-list,
+.account-code {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.account-card a {
+    text-decoration: underline;
+}
+
+.account-code {
+    color: rgba(255, 255, 255, .6);
+}
+
+.account-numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.account-numbers strong {
+    display: block;
+    font-size: 1.6rem;
+    color: var(--color-on-background);
+}
+
+.account-thumb {
+    width: min(20rem, 100%);
+    border-radius: 8px;
+}
+
+.page-account progress {
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 5px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .1);
+}
+
+.page-account progress::-webkit-progress-bar {
+    background: rgba(255, 255, 255, .1);
+}
+
+.page-account progress::-webkit-progress-value {
+    background: var(--color-primary);
+}
+
+.page-account progress::-moz-progress-bar {
+    background: var(--color-primary);
+}
+
+/* =========================================
+   PHONE ACCOUNT LAYOUT
+========================================= */
+
+.page-account.device-phone {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+    gap: 0;
+    background: var(--color-background);
+}
+
+/* BACKGROUND */
+
+html:has(.page-account.device-phone),
+body:has(.page-account.device-phone) {
+    background: var(--color-background);
+    min-height: 100%;
+}
+
+/* LOGIN */
+
+.page-account.device-phone .account-login {
+    width: min(26rem, calc(100% - 2rem));
+    box-sizing: border-box;
+    margin: 3rem auto;
+}
+
+/* PROFILE SECTION */
+
+.page-account.device-phone .account-side {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.5rem 1rem;
+    overflow: visible;
+    border-bottom: 2px solid var(--color-primary);
+}
+
+/* MAIN CONTENT */
+
+.page-account.device-phone .account-main {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.5rem 1rem;
+    overflow: visible;
+}
+
+/* CARDS */
+
+.page-account.device-phone .account-card,
+.page-account.device-phone .account-list,
+.page-account.device-phone .account-code {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* STATISTICS */
+
+.page-account.device-phone .account-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+}
+
+.page-account.device-phone .account-numbers p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.page-account.device-phone .account-numbers strong {
+    font-size: 1.4rem;
+}
+
+/* INPUTS AND BUTTONS */
+
+.page-account.device-phone input,
+.page-account.device-phone select,
+.page-account.device-phone button {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.page-account.device-phone button {
+    width: 100%;
+}
+
+/* THUMBNAILS */
+
+.page-account.device-phone .account-thumb {
+    max-width: 100%;
+}

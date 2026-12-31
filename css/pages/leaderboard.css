@@ -1,0 +1,295 @@
+.page-leaderboard-container {
+    display: block;
+    overflow-y: hidden;
+}
+
+.page-leaderboard {
+    height: calc(100vh - 4rem);
+    display: grid;
+    grid-template-columns: minmax(24rem, 2fr) 3fr;
+    column-gap: 2rem;
+    max-width: 80rem;
+    margin: 0 auto;
+}
+
+.page-leaderboard .error-container {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.page-leaderboard .error-container .error {
+    padding: 1rem;
+    background-color: var(--color-error);
+    color: var(--color-on-error);
+}
+
+.page-leaderboard .board-container,
+.page-leaderboard .player-container {
+    overflow-y: auto;
+    max-height: 100%;
+    grid-row: 2;
+    padding-block: 2rem;
+}
+
+.page-leaderboard .board-container {
+    padding-inline: 1rem;
+}
+
+.page-leaderboard .board {
+    table-layout: auto;
+    display: block;
+    width: 100%;
+}
+
+.page-leaderboard .board .rank {
+    padding-block: 1rem;
+    text-align: end;
+}
+
+.page-leaderboard .board .total {
+    padding: 1rem;
+    text-align: end;
+}
+
+.page-leaderboard .board .user {
+    width: 100%;
+}
+
+.page-leaderboard .board .user button {
+    background-color: transparent;
+    color: var(--color-on-background);
+    border: none;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-align: start;
+    word-break: normal;
+}
+
+.page-leaderboard .board .user button:hover {
+    outline: 1px solid var(--outline-color);
+    cursor: pointer;
+}
+
+.page-leaderboard .board .user.active button {
+    outline: 1px solid var(--outline-color);
+}
+
+.page-leaderboard .player {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-right: 2rem;
+}
+
+/* -------------------------------------------------------------------- PROFILE */
+
+.page-leaderboard .player-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 6px;
+}
+
+.page-leaderboard .player-country {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.page-leaderboard .player-country::before,
+.page-leaderboard .player-country::after {
+    content: none;
+}
+
+.page-leaderboard .player-country img {
+    border-radius: 4px;
+}
+
+.page-leaderboard .player-bio {
+    color: rgba(255, 255, 255, .8);
+}
+
+.page-leaderboard .player-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.page-leaderboard .player-links a,
+.page-leaderboard .player-links span {
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 6px;
+}
+
+.page-leaderboard .player-links a:hover {
+    transition: .2s;
+    background: rgba(255, 255, 255, .1);
+}
+
+/* --------------------------------------------------------------------- TABLES */
+
+.page-leaderboard .player .table {
+    table-layout: fixed;
+}
+
+.page-leaderboard .player .table tr td:not(:last-child) {
+    padding-right: 2rem;
+}
+
+.page-leaderboard .player .table p,
+.page-leaderboard .player .table a {
+    padding-block: 1rem;
+}
+
+.page-leaderboard .player .table .rank p,
+.page-leaderboard .player .table .score p {
+    text-align: end;
+}
+
+.page-leaderboard .player .table .level {
+    width: 100%;
+}
+
+.page-leaderboard .player .table a:hover {
+    text-decoration: underline;
+}
+
+.uncompleted, .uncompleted-title {
+    color: #aaa;
+}
+
+/* =========================================
+   PHONE LEADERBOARD LAYOUT
+========================================= */
+
+.page-leaderboard-container.device-phone {
+    display: block;
+    overflow: visible;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    background: var(--color-background);
+}
+
+html:has(.page-leaderboard-container.device-phone),
+body:has(.page-leaderboard-container.device-phone) {
+    background: var(--color-background);
+    min-height: 100%;
+}
+
+.page-leaderboard-container.device-phone .page-leaderboard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 100%;
+    box-sizing: border-box;
+    gap: 0;
+    padding: 0;
+}
+
+/* ERRORS */
+
+.page-leaderboard-container.device-phone .error-container {
+    order: 0;
+}
+
+/* PLAYER RANKINGS */
+
+.page-leaderboard-container.device-phone .board-container {
+    order: 1;
+    width: 100%;
+    max-height: 45dvh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1rem;
+}
+
+.page-leaderboard-container.device-phone .board {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.page-leaderboard-container.device-phone .board .rank {
+    width: 3rem;
+}
+
+.page-leaderboard-container.device-phone .board .total {
+    width: 5rem;
+    padding: 0.5rem;
+}
+
+.page-leaderboard-container.device-phone .board .user {
+    min-width: 0;
+}
+
+.page-leaderboard-container.device-phone .board .user button {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* SELECTED PLAYER */
+
+.page-leaderboard-container.device-phone .player-container {
+    order: 2;
+    width: 100%;
+    max-height: none;
+    box-sizing: border-box;
+    overflow: visible;
+    padding: 1.5rem 1rem;
+    border-top: 2px solid var(--color-primary);
+}
+
+.page-leaderboard-container.device-phone .player {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    gap: 1.5rem;
+}
+
+/* PROFILE */
+
+.page-leaderboard-container.device-phone .player-profile {
+    padding: 1rem;
+}
+
+.page-leaderboard-container.device-phone .player-links {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+/* PLAYER TABLES */
+
+.page-leaderboard-container.device-phone .player .table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.page-leaderboard-container.device-phone .player .table tr td:not(:last-child) {
+    padding-right: 0.75rem;
+}
+
+.page-leaderboard-container.device-phone .player .table .rank {
+    width: 3rem;
+}
+
+.page-leaderboard-container.device-phone .player .table .score {
+    width: 4rem;
+}
+
+.page-leaderboard-container.device-phone .player .table .level {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.page-leaderboard-container.device-phone .player .table p,
+.page-leaderboard-container.device-phone .player .table a {
+    padding-block: 0.75rem;
+}

@@ -1,0 +1,61 @@
+.admin {
+    overflow-y: auto;
+    height: 100%;
+    padding: 1rem;
+}
+
+.admin > * {
+    width: 50%;
+    margin: 0 auto;
+}
+
+.admin label {
+    display: block;
+    margin: 24px 0;
+}
+
+.admin hr {
+    border: none;
+    height: 2px;
+    background: rgba(255,255,255,.1);
+    margin: 2rem auto;
+}
+
+.admin p {
+    margin: 1rem auto;
+}
+
+.admin input:not([type="checkbox"]),
+.admin select {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    color: #fff;
+    font-size: 1rem;
+    border: none;
+    outline: 2px solid rgb(255,255,255,0.2);
+}
+
+.admin button {
+    display: flex;
+    padding: 0.5rem 1rem;
+    margin: 1rem 0;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    outline: 2px solid rgb(255,255,255,0.2);
+    font-size: 1rem;
+}
+
+.admin button:hover {
+    background: rgba(255,255,255,.1);
+}
+
+.admin-type-select {
+    display: flex;
+}
+
+.admin-type-select button {
+    margin-right: 1rem;
+}

@@ -1,0 +1,378 @@
+.page-list {
+    grid-template-columns: minmax(auto, 1fr) 2fr;
+}
+
+.page-list .list-container,
+.page-list .level-container {
+    overflow-y: auto;
+    padding-block: 2rem;
+}
+
+.page-list .list-container {
+    padding-inline: 1rem 2rem;
+}
+
+/* -------------------------------------------------------------------------------------------- SEARCH BAR */
+
+.search-input {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 8px;
+    border: none;
+    outline: solid 1px rgba(255, 255, 255, .3);
+    background: none;
+    box-sizing: border-box;
+}
+
+.page-list .list-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.page-list .list-filters label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.page-list .list-filters select {
+    font-size: 1rem;
+    padding: .8rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-background);
+    color: var(--color-on-background);
+    margin-top: 8px;
+}
+
+.page-list .tag-filter {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.page-list .tag-filter summary {
+    list-style: none;
+    cursor: pointer;
+    margin-top: 8px;
+    padding: .8rem;
+    border-radius: 6px;
+    background: var(--color-background);
+}
+
+.page-list .tag-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1;
+    min-width: 100%;
+    max-height: 32rem;
+    overflow-y: auto;
+    background: var(--color-background);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+}
+
+.page-list .list-filters .tag-options label {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.page-list .tag-options label:hover {
+    background: rgba(12, 120, 0, .2);
+}
+
+.page-list .filter-title {
+    font-size: 17px;
+    line-height: 20px;
+}
+
+/* --------------------------------------------------------------------------------------------- LIST */
+
+.page-list .list .rank {
+    text-align: end;
+    padding-right: 1rem;
+}
+
+.page-list .list .level {
+    width: 100%;
+}
+
+.page-list .list .level button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 1rem;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    text-align: start;
+    cursor: pointer;
+}
+
+.page-list .list .level button:hover,
+.page-list .list .level.active button {
+    outline: 1px solid var(--outline-color);
+}
+
+.page-list .list .level.completed button {
+    background: #003108;
+}
+
+.page-list .list .level.completed button:hover,
+.page-list .list .level.completed.active button {
+    outline: 1px solid #008516;
+}
+
+.difficulty-face {
+    width: 30px;
+    height: 30px;
+}
+
+.separator-row td {
+    padding: 1rem 0;
+}
+
+.separator-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--color-on-background);
+    opacity: 0.7;
+}
+
+.separator-text::before,
+.separator-text::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--color-primary);
+}
+
+/* ----------------------------------------------------------------------------------- LEVEL INFO */
+
+.page-list .level-container .level {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 90%;
+    margin: 0 auto;
+}
+
+.page-list .level-container .level .level-authors {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    grid-auto-rows: max-content;
+    gap: 1rem;
+}
+
+.tag {
+    font-family: "Lexend Deca", sans-serif;
+    border-radius: 12px;
+    color: var(--color-on-background);
+    border: 2px solid var(--color-primary);
+    padding: 8px;
+    margin-right: 8px;
+    cursor: default;
+}
+
+.page-list .level-container .level .video {
+    margin: 0 auto;
+    aspect-ratio: 16/9;
+    border-radius: 12px;
+    width: 80%;
+}
+
+.no-video {
+    text-align: center;
+}
+
+.page-list .level-container .level .stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    text-align: center;
+    gap: 2rem;
+}
+
+.page-list .level-container .level .stats li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 1rem;
+}
+
+/* =========================================
+   PHONE DEMONLIST LAYOUT
+========================================= */
+
+.page-list.device-phone {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+    gap: 0;
+}
+
+/* SEARCH AND FILTERS */
+
+.page-list.device-phone .list-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1.25rem;
+    overflow: visible;
+}
+
+.page-list.device-phone .search-container {
+    width: 100%;
+}
+
+.page-list.device-phone .search-input {
+    width: 100%;
+}
+
+.page-list.device-phone .list-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1rem 0;
+    margin: 0;
+}
+
+.page-list.device-phone .list-filters label,
+.page-list.device-phone .tag-filter {
+    min-width: 0;
+}
+
+.page-list.device-phone .list-filters select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* RANKED LEVEL LIST */
+
+.page-list.device-phone .list-scroll {
+    width: 100%;
+    max-height: 45dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.page-list.device-phone .list {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.page-list.device-phone .list .rank {
+    width: 55px;
+    padding-right: 0.75rem;
+}
+
+.page-list.device-phone .list .level {
+    width: auto;
+    min-width: 0;
+}
+
+.page-list.device-phone .list .level button {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* SELECTED LEVEL INFORMATION */
+
+.page-list.device-phone .level-container {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 2rem 1.25rem;
+    overflow: visible;
+    border-top: 2px solid var(--color-primary);
+}
+
+.page-list.device-phone .level-container .level {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 700px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    gap: 1.5rem;
+}
+
+.page-list.device-phone .level-container h1 {
+    overflow-wrap: anywhere;
+}
+
+.page-list.device-phone .level-container .level-authors {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+/* TAGS */
+
+.page-list.device-phone .level-container .level > div[style*="display:flex"] {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* VIDEO */
+
+.page-list.device-phone .level-container .video {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* STATISTICS */
+
+.page-list.device-phone .level-container .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+}
+
+.page-list.device-phone .level-container .stats li {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* VICTORS */
+
+.page-list.device-phone .records {
+    width: 100%;
+}
+
+html:has(.page-list.device-phone),
+body:has(.page-list.device-phone) {
+    background: var(--color-background);
+    min-height: 100%;
+}
+
+.page-list.device-phone {
+    background: var(--color-background);
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    overflow: visible;
+}
