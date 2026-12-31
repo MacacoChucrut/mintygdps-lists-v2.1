@@ -227,7 +227,7 @@
 
 .page-list .record:has(.no-record-video) {
     cursor: default;
-    color: rgba(255,255,255,.6);
+    color: rgba(255,255,255,.4);
 }
 
 /* =========================================
