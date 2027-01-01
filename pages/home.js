@@ -203,7 +203,7 @@ export default {
             name: "Unrated List",
             rules: [
                 "Video proof is required for <strong>Top 10 levels.</strong>",
-                "For the Top 1, you must provide raw footage with isolated clicks, uploaded in a downloadable format (e.g. Google Drive) and submitted along with your public video."
+                "For the Top 1, you must provide raw footage with isolated clicks, uploaded in a downloadable format (e.g. Google Drive) and submitted along with your public video.",
                 "Levels must be at least 30 seconds long.",
                 "Levels must be at least Easy Demon difficulty (GDPS standards).",
                 "Levels determined to be low effort and considered to not have any distinctive or creative quality, will likely not be added to the list.",
