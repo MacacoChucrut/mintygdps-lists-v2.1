@@ -4,10 +4,11 @@ import { readSession, saveSession, getToken, endSession } from '../js/session.js
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
 const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon'];
-const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier', verifier_enjoyment: 'Verifier enjoyment (0-100)',
-    verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID',
-    initial_placement: 'Initial placement', fps: 'FPS (challenge/unrated list)', world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
-    
+const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
+    verifier_enjoyment: 'Verifier enjoyment (0-100)', verification: 'Verification video (YouTube and Medal only)',
+    showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID', fps: 'FPS (challenge/unrated list)',
+    world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
+
 const toRating = (t) => String(t ?? '').trim() === '' ? null : Number(String(t).replace(',', '.'));
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -47,8 +48,8 @@ export default {
 
             <div v-else-if="tab === 'levels'">
                 <button @click="form = null">Go back</button>
-                <label>List<select v-model="form.list"><option v-for="l in lists">{{ l }}</option></select></label>
-                <label>Position #<input v-model.number="form.rank" type="number" min="1"></label>
+                <p>Position in each list (leave empty if its not in that list)</p>
+                <label v-for="l in lists">{{ l }}<input v-model="form.places[l]" type="number" min="1" @input="syncPlacement"></label>
                 <label v-for="(text, key) in fields">
                     {{ text }}
                     <select v-if="key === 'difficulty'" v-model="form[key]">
@@ -115,16 +116,9 @@ export default {
             return items.filter((i) => i.name.toLowerCase().includes(this.search.toLowerCase()));
         },
     },
-    watch: {
-        'form.rank'(rank, old) {
-            if (this.form && !this.form.id && this.form.initial_placement === `#${old}`) {
-                this.form.initial_placement = `#${rank}`;
-            }
-        },
-    },
     mounted() { if (this.token) this.load(); },
     methods: {
-        async api(path, method = 'GET', body) {
+        async api(path, method = 'GET', body, prefer = 'return=representation') {
             if (this.token) {
                 this.token = await getToken('adminSession');
                 if (!this.token) {
@@ -135,7 +129,7 @@ export default {
             }
             const res = await fetch(`${URL_}${path}`, {
                 method,
-                headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation',
+                headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: prefer,
                     ...(this.token && { Authorization: `Bearer ${this.token}` }) },
                 body: body && JSON.stringify(body),
             });
@@ -169,7 +163,8 @@ export default {
         async load() {
             this.form = null;
             const q = `list=eq.${this.list}`;
-            this.levels = await this.api(`/rest/v1/levels?${q}&select=*,records(*)&records.order=id.asc&order=position.asc,id.asc`);
+            const rows = await this.api(`/rest/v1/placements?${q}&select=position,level:levels(*,records(*))&level.records.order=id.asc&order=position.asc,level_id.asc`);
+            this.levels = rows.map((r) => r.level);
             this.packs = await this.api(`/rest/v1/packs?${q}&order=name.asc`);
             this.players = await this.api('/rest/v1/players?select=*&order=name.asc');
         },
@@ -189,14 +184,37 @@ export default {
             await this.load();
             this.msg = 'Account linked.';
         },
-        editLevel(level) {
+        async ordered(list) {
+            return this.api(`/rest/v1/placements?list=eq.${list}&select=level_id,position,initial_placement&order=position.asc,level_id.asc`);
+        },
+
+        async editLevel(level) {
             this.msg = '';
-            const form = level ? { ...level, rank: this.levels.indexOf(level) + 1 }
-                : { list: this.list, rank: this.levels.length + 1, records: [] };
+            const form = level ? { ...level } : { records: [] };
             for (const key in FIELDS) form[key] = String(form[key] ?? '');
-            if (!level) form.initial_placement = `#${form.rank}`;
+            Object.assign(form, { places: {}, initial: {}, auto: {}, was: [] });
+            if (level) {
+                for (const list of LISTS) {
+                    const rows = await this.ordered(list);
+                    const i = rows.findIndex((p) => p.level_id === level.id);
+                    if (i < 0) continue;
+                    form.places[list] = i + 1;
+                    form.initial[list] = rows[i].initial_placement;
+                    form.was.push(list);
+                }
+            } else {
+                form.places[this.list] = this.levels.length + 1;
+                form.initial[this.list] = form.auto[this.list] = `#${this.levels.length + 1}`;
+            }
             this.form = form;
         },
+
+        syncPlacement(list) {
+            const f = this.form;
+            if (f.was.includes(list) || (f.initial[list] ?? '') !== (f.auto[list] ?? '')) return;
+            f.initial[list] = f.auto[list] = f.places[list] ? `#${f.places[list]}` : '';
+        },
+
         editPack(pack) {
             this.msg = '';
             this.form = pack ? { ...pack, levels: [...pack.levels] } : { name: '', levels: [] };
@@ -204,7 +222,9 @@ export default {
         async saveLevel() {
             const f = this.form;
             if (!f.name.trim() || !f.verifier.trim()) { this.msg = 'Name or Verifier missing.'; return; }
-            const body = { list: f.list };
+            const chosen = LISTS.filter((l) => Number(f.places[l]) >= 1);
+            if (!chosen.length) { this.msg = 'Choose a position in at least one list.'; return; }
+            const body = {};
             for (const key in FIELDS) body[key] = f[key].trim();
             body.gd_id = Number(f.gd_id) || null;
             body.main_servers_id = Number(f.main_servers_id) || null;
@@ -212,18 +232,28 @@ export default {
             body.tags = split(f.tags);
             body.verifier_enjoyment = toRating(f.verifier_enjoyment);
 
-            const others = (await this.api(`/rest/v1/levels?list=eq.${f.list}&select=id,position&order=position.asc,id.asc`))
-                .filter((l) => l.id !== f.id);
-            const i = Math.min(Math.max((f.rank || 1) - 1, 0), others.length);
-            const prev = others[i - 1]?.position;
-            const next = others[i]?.position;
-            body.position = prev === undefined ? (next ?? 2) - 1 : next === undefined ? prev + 1 : (prev + next) / 2;
+            if (!f.id) {
+                const slug = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'level';
+                const taken = await this.api(`/rest/v1/levels?path=eq.${slug}&select=id`);
+                body.path = taken.length ? `${slug}_${Date.now()}` : slug;
+            }
+            const [saved] = await this.api(`/rest/v1/levels${f.id ? `?id=eq.${f.id}` : ''}`, f.id ? 'PATCH' : 'POST', body);
+            f.id = saved.id;
 
-            if (!f.id && body.initial_placement === `#${f.rank}`) body.initial_placement = `#${i + 1}`;
+            for (const list of chosen) {
 
-            if (!f.id) body.path = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `level_${Date.now()}`;
-            await this.api(`/rest/v1/levels${f.id ? `?id=eq.${f.id}` : ''}`, f.id ? 'PATCH' : 'POST', body);
-            this.list = f.list;
+                const others = (await this.ordered(list)).filter((p) => p.level_id !== f.id);
+                const i = Math.min(Math.floor(f.places[list]) - 1, others.length);
+                const prev = others[i - 1]?.position;
+                const next = others[i]?.position;
+                const position = prev === undefined ? (next ?? 2) - 1 : next === undefined ? prev + 1 : (prev + next) / 2;
+                await this.api('/rest/v1/placements?on_conflict=level_id,list', 'POST',
+                    { level_id: f.id, list, position, initial_placement: String(f.initial[list] ?? '').trim() },
+                    'resolution=merge-duplicates,return=representation');
+            }
+            for (const list of f.was.filter((l) => !chosen.includes(l))) {
+                await this.api(`/rest/v1/placements?level_id=eq.${f.id}&list=eq.${list}`, 'DELETE');
+            }
             await this.load();
             this.msg = 'Level saved';
         },
@@ -236,7 +266,8 @@ export default {
             this.msg = 'Pack saved.';
         },
         async remove(table) {
-            if (!window.confirm(`Delete "${this.form.name}"?`)) return;
+            const where = table === 'levels' ? ' from ALL lists, with its records' : '';
+            if (!window.confirm(`Delete "${this.form.name}"${where}?`)) return;
             await this.api(`/rest/v1/${table}?id=eq.${this.form.id}`, 'DELETE');
             await this.load();
             this.msg = 'Deleted.';

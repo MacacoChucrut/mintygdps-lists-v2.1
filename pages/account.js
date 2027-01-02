@@ -8,7 +8,7 @@ const LISTS = { demonlist: 'Demonlist', pemonlist: 'Pemonlist', challengelist: '
     unratedlist: 'Unrated List', impossiblelist: 'Impossible List' };
 
 const HIDDEN = ['None', 'ribbonera', 'Artimae', 'KanyeWestOfficial', 'Dino', 'Vertix', 'Verim',
-    'ForbidBasket', 'Cash', 'Cashy', 'vukalex', 'vukalex007'];
+    'ForbidBasket', 'Ryht', 'Rythium', 'Cash', 'Cashy', 'vukalex', 'vukalex007'];
 
 export default {
     template: `
@@ -21,6 +21,7 @@ export default {
             <button class="account-primary" @click="enter('token?grant_type=password')">Login</button>
             <button @click="enter('signup')">Create account</button>
         </div>
+
         <template v-else>
             <section class="account-side">
                 <p v-if="msg" class="account-msg">{{ msg }}</p>
@@ -47,16 +48,21 @@ export default {
                 <button @click="logout">Log out</button>
             </section>
             <section class="account-main">
+
                 <article v-if="ratings.length" class="account-list">
                     <h3>My Enjoyment Ratings (0-100)</h3>
+                    <select v-model="ratingList">
+                        <option v-for="id in ratingLists" :key="id" :value="id">{{ lists[id] }}</option>
+                    </select>
                     <input v-model="ratingSearch" placeholder="Search level...">
                     <div style="max-height:20rem; overflow-y:auto; padding:4px">
                         <label v-for="r in shownRatings" :key="r.verification + '-' + r.id" style="margin-bottom:1rem">
-                            {{ r.level }} · {{ lists[r.list] }}{{ r.verification ? ' (verified)' : '' }}
+                            #{{ r.rank }} - {{ r.level }}{{ r.verification ? ' (verified)' : '' }}
                             <input type="number" min="0" max="100" :value="r.enjoyment" @change="saveRating(r, $event.target.value)">
                         </label>
                     </div>
                 </article>
+
                 <p v-if="loadingStats">Loading...</p>
                 <p v-else-if="!stats.length">No records or verifications yet.</p>
                 <article v-for="s in stats" :key="s.id" class="account-list">
@@ -78,14 +84,21 @@ export default {
         token: readSession('userSession')?.access, userId: readSession('userSession')?.userId,
         email: '', password: '', msg: '', playerId: null, name: '', country: '', countries: COUNTRIES,
         showCode: false, bio: '', youtube: '', discord: '', stats: [], loadingStats: false,
-        ratings: [], ratingSearch: '', lists: LISTS, deviceChoice: localStorage.getItem("minty-device"),
+        ratings: [], ratingSearch: '', ratingList: '', lists: LISTS, deviceChoice: localStorage.getItem("minty-device"),
     }),
+
     computed: {
+        ratingLists() {
+            return Object.keys(LISTS).filter((id) => this.ratings.some((r) => r.list === id));
+        },
         shownRatings() {
             const q = this.ratingSearch.trim().toLowerCase();
-            return this.ratings.filter((r) => r.level.toLowerCase().includes(q));
+            return this.ratings
+                .filter((r) => r.list === this.ratingList && r.level.toLowerCase().includes(q))
+                .sort((a, b) => a.rank - b.rank);
         },
     },
+
     mounted() { if (this.token) this.load(); },
     methods: {
         localize,
@@ -166,7 +179,15 @@ export default {
             this.bio = player?.bio ?? '';
             this.youtube = player?.youtube ?? '';
             this.discord = player?.discord ?? '';
-            this.ratings = player ? await this.api('/rest/v1/rpc/my_ratings', 'POST', {}) : [];
+
+            const ratings = player ? await this.api('/rest/v1/rpc/my_ratings', 'POST', {}) : [];
+            for (const r of ratings) {
+                const list = await fetchList(r.list);
+                r.rank = list.findIndex(([level]) => level.name === r.level) + 1;
+            }
+            this.ratings = ratings;
+            this.ratingList = this.ratingLists[0] ?? '';
+
             if (player) this.loadStats(player.name);
         },
         async save() {
@@ -188,7 +209,10 @@ export default {
                 return;
             }
             await this.api('/rest/v1/rpc/set_my_rating', 'POST', { verification: r.verification, target: r.id, value });
-            r.enjoyment = value;
+            
+            this.ratings.filter((x) => x.id === r.id && x.verification === r.verification)
+                .forEach((x) => { x.enjoyment = value; });
+
             this.msg = `Enjoyment saved for ${r.level}.`;
         },
         logout() {
