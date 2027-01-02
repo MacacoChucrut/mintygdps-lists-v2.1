@@ -11,13 +11,15 @@ export async function fetchList(listName) {
 
     const query = new URLSearchParams({
         list: `eq.${listName}`,
-        select: '*,records(user:username,link,enjoyment)',
-        order: 'position.asc,id.asc',
-        'records.order': 'id.asc',
+
+        select: 'position,initial_placement,level:levels(*,records(user:username,link,enjoyment))',
+
+        order: 'position.asc,level_id.asc',
+        'level.records.order': 'id.asc',
     });
 
     try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/levels?${query}`, {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/placements?${query}`, {
             headers: { apikey: SUPABASE_KEY },
         });
         if (!response.ok) {
@@ -26,13 +28,12 @@ export async function fetchList(listName) {
 
         const rows = await response.json();
 
-        cachedLists[listName] = rows.map(({ gd_id, world_record, records, ...level }) => [
-            {
-                ...level,
+        cachedLists[listName] = rows.map(({ initial_placement, level: { gd_id, world_record, records, ...level } }) => [
+            { ...level,
+                initial_placement,
                 id: gd_id,
                 worldrecord: world_record,
-                records,
-            },
+                records },
             null,
         ]);
 
@@ -56,11 +57,8 @@ export async function fetchEditors() {
     }
 }
 
-export async function fetchLeaderboard(listName) {
-    const list = await fetchList(listName);
-    if (!Array.isArray(list)) {
-        return [[], ['Failed to load demonlist.']];
-    }
+export async function fetchLeaderboard(listName, listFile = '_list.json') {
+    const list = await fetchList(listName, listFile);
 
     let packs = [];
     try {
@@ -78,7 +76,7 @@ export async function fetchLeaderboard(listName) {
             return;
         }
 
-        // Verification -------------------------------------------------------------
+        // Verification -------------------------------------------------------------------------------------
         const verifier =
             Object.keys(scoreMap).find(
                 (u) => u.toLowerCase() === level.verifier.toLowerCase(),
@@ -96,8 +94,8 @@ export async function fetchLeaderboard(listName) {
             link: level.verification,
         });
 
-        // Records -----------------------------------------------------------------------
-        (level.records || []).forEach((record) => {
+        // Records --------------------------------------------------------------------------------------------
+        level.records.forEach((record) => {
             const user =
                 Object.keys(scoreMap).find(
                     (u) => u.toLowerCase() === record.user.toLowerCase(),
@@ -171,9 +169,6 @@ export async function fetchPacks(listName) {
         const rows = await response.json();
 
         const list = await fetchList(listName);
-        if (!Array.isArray(list)) {
-            return [];
-        }
 
         const levelMap = new Map(
             list
